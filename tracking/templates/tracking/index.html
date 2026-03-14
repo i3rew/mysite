@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- OG / Twitter Meta Tags (unchanged) -->
+  <meta property="og:title" content="SYSMSG::DETECTED" />
+  <meta property="og:description" content="Void beacon active. Executing TRACE {{ scan_count }}." />
+  <meta property="og:image" content="{% static 'tracking/og-void.png' %}" />
+  <meta property="og:url" content="{{ public_base_url }}/" />
+  <meta property="og:type" content="website" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SYSMSG::DETECTED" />
+  <meta name="twitter:description" content="Void beacon active. Executing TRACE {{ scan_count }}." />
+  <meta name="twitter:image" content="{% static 'tracking/og-void.png' %}" />
+
+  <title>SYSMSG::DETECTED</title>
+
+  <style>
+    /* Make the canvas fill the screen and stay behind everything */
+    body, html {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: black;
+      color: #0f0;
+      font-family: monospace;
+      height: 100%;
+      width: 100%;
+    }
+    #matrix-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;       /* behind anything with z-index > 0 */
+      width: 100vw;
+      height: 100vh;
+    }
+    #page-content {
+      position: relative;
+      z-index: 1;       /* on top of the canvas */
+      text-align: center;
+      padding-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- 1) The Canvas for Matrix Rain -->
+  <canvas id="matrix-canvas"></canvas>
+
+  <!-- 2) Your existing landing‐page content on top of the canvas -->
+  <div id="page-content">
+    <h1>SYSMSG::DETECTED</h1>
+    <p>Void beacon active. Executing TRACE {{ scan_text }}.</p>
+  </div>
+
+  <!-- 3) The Matrix‐rain JavaScript -->
+  <script>
+    (() => {
+      const canvas = document.getElementById('matrix-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Resize the canvas to full screen
+      function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Characters to use (you can expand this string if you like)
+      const characters = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズヅブプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890';
+      const fontSize = 16;
+      const columns = Math.floor(canvas.width / fontSize);
+
+      // Create an array of “drops”—one per column—initially at y=0
+      const drops = new Array(columns).fill(0);
+
+      function drawMatrix() {
+      // Black out the background a little with translucent fill, to create trailing effect
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#0F0';         // Matrix green
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        // Pick a random character
+        const char = characters.charAt(Math.floor(Math.random() * characters.length));
+        // x = i * fontSize, y = drops[i] * fontSize
+        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+        // Once drop reaches bottom, reset back to top with small probability
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        // Make it slower: Only increment every 4 frames for even slower effect
+        if (drawMatrix.frame % 2 === 0) {
+          drops[i]++;
+        }
+      }
+      drawMatrix.frame = (drawMatrix.frame || 0) + 1;
+      }
+
+      // Loop drawMatrix at ~30fps
+      setInterval(drawMatrix, 33);
+    })();
+  </script>
+</body>
+</html>
